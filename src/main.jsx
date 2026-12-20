@@ -2,27 +2,70 @@ import React, { useEffect, useRef, useState } from 'react'
 import { Command } from 'cmdk'
 import { createRoot } from 'react-dom/client'
 import { AnimatePresence, motion, MotionConfig, useReducedMotion } from 'framer-motion'
-import { ArrowDown, ArrowUpRight, Check, ChevronLeft, ChevronRight, Code2, Download, FileBadge, Github, GraduationCap, Instagram, Linkedin, Mail, Menu, Pause, Phone, Play, Rocket, RotateCw, Search, Trophy, Volume2, VolumeX, X } from 'lucide-react'
+import { ArrowDown, ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronRight, Code2, Download, Github, GraduationCap, Instagram, Linkedin, Mail, Ellipsis, Pause, Phone, Play, Rocket, RotateCw, Search, Trophy, Volume2, VolumeX, X } from 'lucide-react'
 import { activities, asset, internships, personal, skills, socials } from './portfolio'
-import { credentials, projects } from './work'
+import AchievementDiary from './AchievementDiary'
+import { projects } from './work'
 import './style.css'
 
 const nav = [
   ['home', 'Home'], ['about', 'About'], ['education', 'Education'], ['skills', 'Skills'],
-  ['projects', 'Projects'], ['internships', 'Internships'], ['certifications', 'Certifications'],
-  ['coding', 'Coding'], ['contact', 'Contact'],
+  ['projects', 'Projects'], ['internships', 'Internships'], ['achievements', 'Achievements'],
+  ['coding', 'Coding'], ['activities', 'Activities'], ['contact', 'Contact'],
 ]
 
 function Resume() {
   return personal.resume && <a className="button secondary" href={personal.resume} download><Download size={16}/> Resume</a>
 }
 
+const primaryLinks = { about: 'About', skills: 'Skills', projects: 'Projects', internships: 'Experience' }
+
 function Header({ onContact, onSearch }) {
   const [active, setActive] = useState('home')
   const [open, setOpen] = useState(false)
+  const [compact, setCompact] = useState(false)
+  const [tucked, setTucked] = useState(false)
+  const header = useRef(null)
+  const anchor = useRef(0)
+  const more = useRef(null)
+  const toggle = useRef(null)
+  const reduced = useReducedMotion()
+  const marker = !reduced && <motion.span className="nav-marker" layoutId="nav-marker" transition={{ type: 'spring', stiffness: 420, damping: 36 }}/>
+  useEffect(() => {
+    if (!open) return
+    function dismiss(event) {
+      if (!more.current.contains(event.target)) setOpen(false)
+    }
+    function escape(event) {
+      if (event.key === 'Escape' || ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k')) {
+        setOpen(false)
+        toggle.current.focus()
+      }
+    }
+    document.addEventListener('pointerdown', dismiss)
+    document.addEventListener('focusin', dismiss)
+    document.addEventListener('keydown', escape)
+    return () => {
+      document.removeEventListener('pointerdown', dismiss)
+      document.removeEventListener('focusin', dismiss)
+      document.removeEventListener('keydown', escape)
+    }
+  }, [open])
   useEffect(() => {
     function update() {
       const current = [...nav].reverse().find(([id]) => document.getElementById(id).getBoundingClientRect().top < innerHeight * .36)
+      setCompact(window.scrollY > 64)
+      const y = Math.max(0, window.scrollY)
+      if (y <= 64) {
+        setTucked(false)
+        anchor.current = y
+      } else if (y < anchor.current) {
+        anchor.current = y
+      } else if (y - anchor.current > 36 && !header.current.querySelector(':focus-visible')) {
+        setOpen(false)
+        setTucked(true)
+        anchor.current = y
+      }
       setActive(current?.[0] ?? 'home')
     }
     update()
@@ -33,18 +76,40 @@ function Header({ onContact, onSearch }) {
       removeEventListener('resize', update)
     }
   }, [])
-  return <header className="header">
-    <a className="wordmark" href="#home" onClick={() => setOpen(false)}>harini<span>.</span></a>
-    <button className="menu icon" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="navigation" onClick={() => setOpen(!open)}>{open ? <X/> : <Menu/>}</button>
-    <nav id="navigation" aria-label="Main navigation" className={open ? 'open' : ''}>
-      {nav.map(([id, label]) => <a key={id} href={'#' + id} aria-current={active === id ? 'location' : undefined} onClick={() => setOpen(false)}>{label}</a>)}
-      <Resume/>
+  return <header ref={header} className={'header' + (compact ? ' compact' : '') + (tucked ? ' tucked' : '')}>
+    {tucked && <button className="nav-hanger" aria-label="Show navigation" aria-controls="main-nav"
+      onClick={event => {
+        anchor.current = window.scrollY
+        setTucked(false)
+        if (!event.detail) requestAnimationFrame(() => toggle.current?.focus({preventScroll:true}))
+      }}><ChevronDown size={18}/></button>}
+    <a inert={tucked} className="wordmark" href="#home" onClick={() => setOpen(false)}>harini<span>.</span></a>
+    <nav inert={tucked} id="main-nav" className="island" aria-label="Main navigation">
+      {Object.entries(primaryLinks).map(([id, label]) =>
+        <a className="island-link" key={id} href={'#' + id} aria-current={active === id ? 'location' : undefined}>
+          {active === id && marker}{label}
+        </a>)}
+      <div ref={more}>
+        <button ref={toggle} className="island-more" aria-label="More sections and search" aria-expanded={open}
+          aria-controls="more-links" onClick={() => setOpen(!open)}>
+          {!primaryLinks[active] && active !== 'home' && active !== 'contact' && marker}
+          <Ellipsis size={21}/>
+        </button>
+        <div className="island-panel" id="more-links" hidden={!open}>
+          <button aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" onClick={() => {
+            setOpen(false)
+            toggle.current.focus()
+            onSearch()
+          }}><Search size={16}/> Search portfolio</button>
+          {nav.map(([id, label]) => <a key={id} className={primaryLinks[id] || id === 'home' ? 'mobile-link' : undefined}
+            href={'#' + id} aria-current={active === id ? 'location' : undefined} onClick={() => setOpen(false)}>
+            {primaryLinks[id] || label}
+          </a>)}
+          <Resume/>
+        </div>
+      </div>
     </nav>
-    <button className="header-call" aria-label="Search portfolio" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" onClick={onSearch}><Search size={17} aria-hidden="true"/></button>
-    <button className="header-call" aria-label="Open contact form" aria-haspopup="dialog" onClick={() => {
-      setOpen(false)
-      onContact()
-    }}><Phone size={16} aria-hidden="true"/></button>
+    <button inert={tucked} className="talk" aria-haspopup="dialog" onClick={onContact}>Let’s talk <ArrowUpRight size={17}/></button>
   </header>
 }
 
@@ -421,71 +486,6 @@ function Internships({ selected, setSelected }) {
   </section>
 }
 
-function CertificatePage({ certificate }) {
-  return <div className="certificate-book-page">
-    <h3>{certificate.name}</h3>
-    {certificate.issuer && <p>{certificate.issuer}</p>}
-    <p className="certificate-date">{certificate.date}</p>
-    {certificate.grade && <p>Grade {certificate.grade}</p>}
-    {certificate.distinction && <p>{certificate.distinction}</p>}
-    {certificate.certificatePreview && <img className="certificate-original-preview" src={certificate.certificatePreview} alt={certificate.name + ' certificate'}/>}
-    {certificate.certificate && <a className="text-link" href={certificate.certificate}>View original certificate <ArrowUpRight size={16} aria-hidden="true"/></a>}
-  </div>
-}
-
-function Credentials() {
-  const [index, setIndex] = useState(0)
-  const [turning, setTurning] = useState(null)
-  const reduced = useReducedMotion()
-  const certificate = credentials[index]
-  const next = turning && credentials[turning.index]
-  const forward = turning?.step === 1
-
-  function turn(step) {
-    const target = index + step
-    if (turning || target < 0 || target >= credentials.length) return
-    if (reduced) setIndex(target)
-    else setTurning({ index: target, step })
-  }
-
-  function finishTurn() {
-    if (!turning) return
-    setIndex(turning.index)
-    setTurning(null)
-  }
-
-  return <section id="certifications" className="wrap">
-    <Heading label="Certifications">Certificate diary</Heading>
-    <div className="certificate-book">
-      <article className="certificate-spread" aria-live="polite">
-        <span className="certificate-bookmark" aria-hidden="true"/>
-        <div className="certificate-seal-page" aria-hidden="true">
-          <div className="certificate-seal">
-            {certificate.img ? <img src={asset(certificate.img)} alt="" loading="lazy"/> : <FileBadge size={34}/>}
-            <span>{certificate.date.slice(-4)}</span>
-          </div>
-        </div>
-        <div className="certificate-leaf-stack">
-          <div className="certificate-base-leaf" inert={Boolean(turning)}><CertificatePage certificate={certificate}/></div>
-          {turning && <>
-            {forward && <div className="certificate-next-leaf" inert><CertificatePage certificate={next}/></div>}
-            <div className="certificate-turning-leaf" data-turn={forward ? 'forward' : 'back'}
-              inert onAnimationEnd={event => { if (event.target === event.currentTarget) finishTurn() }}>
-              <div className="certificate-leaf-front"><CertificatePage certificate={forward ? certificate : next}/></div>
-              <div className="certificate-leaf-back"/>
-            </div>
-          </>}
-          <div className="certificate-book-controls">
-            <button className="icon" type="button" aria-label="Previous certificate" disabled={index === 0} aria-disabled={!!turning || index === 0} onClick={() => turn(-1)}><ChevronLeft size={19}/></button>
-            <span aria-live="polite">{index + 1} / {credentials.length}</span>
-            <button className="icon" type="button" aria-label="Next certificate" disabled={index === credentials.length - 1} aria-disabled={!!turning || index === credentials.length - 1} onClick={() => turn(1)}><ChevronRight size={19}/></button>
-          </div>
-        </div>
-      </article>
-    </div>
-  </section>
-}
-
 const codingProfiles = [
   { name: 'GitHub', handle: '@C-Harini', icon: Github, accent: 'mint' },
   { name: 'LeetCode', handle: '@josh_naa', icon: Code2, accent: 'amber' },
@@ -715,7 +715,7 @@ function PortfolioSearch({ close, openProject, jump }) {
       <Command.List>
         <Command.Empty>No matching results.</Command.Empty>
         <Command.Group heading="Sections">
-          {[...nav, ['activities', 'Activities']].map(([id, label]) =>
+          {nav.map(([id, label]) =>
             <Command.Item key={id} value={'section ' + label} onSelect={() => jump(id)}>{label}</Command.Item>)}
         </Command.Group>
         <Command.Group heading="Projects">
@@ -771,7 +771,7 @@ function App() {
   }
 
   return <MotionConfig reducedMotion="user"><a className="skip" href="#home">Skip to content</a><Header onContact={() => setContactOpen(true)} onSearch={() => setSearchOpen(true)}/><main>
-    <Hero/><About/><Education/><Skills onProject={openProject}/><Projects onProject={openProject} dialogOpen={project !== null || contactOpen || searchOpen}/><Internships selected={internship} setSelected={setInternship}/><Credentials/><Coding/><Activities/><Contact onOpen={() => setContactOpen(true)}/>
+    <Hero/><About/><Education/><Skills onProject={openProject}/><Projects onProject={openProject} dialogOpen={project !== null || contactOpen || searchOpen}/><Internships selected={internship} setSelected={setInternship}/><section id="achievements" className="wrap"><Heading label="Achievements">My achievement diary</Heading><AchievementDiary/></section><Coding/><Activities/><Contact onOpen={() => setContactOpen(true)}/>
   </main><footer className="wrap footer"><span>© {new Date().getFullYear()} Harini C</span><a href="#home">Back to top</a></footer>
   {contactOpen && <ContactMessage close={() => setContactOpen(false)}/>}
   {searchOpen && <PortfolioSearch close={() => setSearchOpen(false)} jump={jumpTo} openProject={index => { setSearchOpen(false); openProject(index) }}/> }
