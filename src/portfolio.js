@@ -30,10 +30,53 @@ export const skills = [
   ['Developer Tools', ['Git', 'GitHub', 'VS Code', 'Jenkins', 'Postman', 'n8n', 'Figma']],
 ]
 
+const badge = { photograph: 'harini-badge.png', certificateUrl: null }
+
 export const internships = [
-  { company: 'IIT Ropar', role: 'MERN Stack Intern', date: 'Jan – Mar 2026', description: 'Worked on real-world case studies and gained hands-on experience building full-stack applications.', stack: 'MongoDB · Express · React · Node.js' },
-  { company: 'Hinelix Technologies', role: 'Artificial Intelligence Intern', date: 'Dec 2025 – Jan 2026', description: 'Explored AI concepts and their practical applications through internship activities.', stack: 'Artificial Intelligence' },
-  { company: 'Prodigy Infotech', role: 'Web Development Intern', date: 'Aug 2025', description: 'Built five interactive websites and practiced responsive frontend development.', stack: 'HTML · CSS · JavaScript' },
+  {
+    ...badge, id: 'ropar', company: 'IIT Ropar', logo: 'iit-ropar.png', label: 'IIT Ropar',
+    color: '#263f60', tint: '#e2eaf4', domain: 'Full stack',
+    memories: [
+      ['dashboard', 'ViBe course'],
+      ['cohort', 'Standup meeting'],
+      ['code', 'Breakout rooms'],
+      ['cropcare', 'CropCare Advisor project'],
+      ['certificate', 'Internship certificate'],
+    ],
+    role: 'MERN Stack Intern', date: 'Jan – Mar 2026',
+    responsibilities: 'Worked on real-world case studies using the MERN stack.',
+    learningOutcomes: 'Gained hands-on experience building full-stack applications.',
+    technologies: ['MongoDB', 'Express', 'React', 'Node.js'],
+  },
+  {
+    ...badge, id: 'hinelix', company: 'Hinelix Technologies', logo: 'hinelix.png', label: 'Hinelix',
+    color: '#315f8c', tint: '#dce8f1', domain: 'Artificial intelligence',
+    memories: [
+      ['attendance', 'Attendance Management'],
+      ['resume', 'Resume Builder'],
+      ['hospital', 'Hospital Management System'],
+    ],
+    role: 'Artificial Intelligence Intern', date: 'Dec 2025 – Jan 2026',
+    responsibilities: 'Built attendance and hospital management systems and a résumé builder.',
+    learningOutcomes: 'Practiced turning prompts into working apps with AI-assisted coding.',
+    technologies: ['AI-assisted coding'],
+  },
+  {
+    ...badge, id: 'prodigy', company: 'Prodigy Infotech', logo: 'prodigy.svg', label: 'Prodigy',
+    color: '#82435a', tint: '#f4dfd5', domain: 'Web development',
+    format: 'Online · 1 month',
+    memories: [
+      ['landing', 'Responsive Landing Page'],
+      ['stopwatch', 'Stopwatch Web App'],
+      ['game', 'Tic-Tac-Toe Web Game'],
+      ['weather', 'Weather App'],
+      ['portfolio', 'Personal Portfolio Website'],
+    ],
+    role: 'Web Development Intern', date: 'Aug 2025',
+    responsibilities: 'Built five interactive websites with HTML, CSS and JavaScript.',
+    learningOutcomes: 'Practiced designing responsive layouts for different screen sizes.',
+    technologies: ['HTML', 'CSS', 'JavaScript'],
+  },
 ]
 
 export const activities = [

@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Command } from 'cmdk'
 import { createRoot } from 'react-dom/client'
-import { AnimatePresence, motion, MotionConfig, useReducedMotion } from 'framer-motion'
-import { ArrowDown, ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronRight, Code2, Download, Github, GraduationCap, Instagram, Linkedin, Mail, Ellipsis, Pause, Phone, Play, Rocket, RotateCw, Search, Trophy, Volume2, VolumeX, X } from 'lucide-react'
-import { activities, asset, internships, personal, skills, socials } from './portfolio'
+import { motion, MotionConfig, useReducedMotion } from 'framer-motion'
+import { ArrowDown, ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronRight, Code2, Download, Github, GraduationCap, Instagram, Linkedin, Mail, Ellipsis, Pause, Phone, Play, Rocket, Search, Trophy, Volume2, VolumeX, X } from 'lucide-react'
+import { asset, internships, personal, skills, socials } from './portfolio'
+import InternshipSection from './Internships'
 import AchievementDiary from './AchievementDiary'
 import { projects } from './work'
 import './style.css'
@@ -11,7 +12,7 @@ import './style.css'
 const nav = [
   ['home', 'Home'], ['about', 'About'], ['education', 'Education'], ['skills', 'Skills'],
   ['projects', 'Projects'], ['internships', 'Internships'], ['achievements', 'Achievements'],
-  ['coding', 'Coding'], ['activities', 'Activities'], ['contact', 'Contact'],
+  ['coding', 'Coding'], ['contact', 'Contact'],
 ]
 
 function Resume() {
@@ -406,127 +407,27 @@ function ProjectDetails({ index, update, close, origin }) {
   </Dialog>
 }
 
-const internshipBrands = {
-  'IIT Ropar': { logo: 'iit-ropar.png', color: '#111d37', tint: '#ffe4a3', theme: 'badge-ropar' },
-  'Hinelix Technologies': { logo: 'hinelix.png', color: '#234eaa', tint: '#e3edff' },
-  'Prodigy Infotech': { logo: 'prodigy.svg', color: '#a81855', tint: '#fbe3ef' },
-}
-
-function InternshipBadge({ job, brand }) {
-  const [flipped, setFlipped] = useState(false)
-  const flip = () => setFlipped(current => !current)
-
-  return <div className="badge-sleeve">
-    <div className={'badge-flip' + (flipped ? ' is-flipped' : '')} onClick={event => {
-      if (!event.target.closest('a')) flip()
-    }}>
-      <article className="badge-front badge-face" inert={flipped}>
-        <div className="badge-brand">
-          <img className="badge-logo" src={asset(brand.logo)} alt=""/>
-          <h3>{job.company}</h3>
-        </div>
-        <div className="badge-identity">
-          <figure className="badge-photo">
-            <img className="badge-portrait" src={asset('harini-badge.png')} alt=""/>
-            <figcaption>{personal.name}</figcaption>
-          </figure>
-          <div className="badge-role"><strong>{job.role}</strong><span>{job.date}</span></div>
-        </div>
-      </article>
-      <article className="badge-back badge-face" inert={!flipped}>
-        <h3>{job.company}</h3>
-        <div className="badge-details">
-          <p>{job.description}</p>
-          <ul aria-label="Technologies">{job.stack.split(' · ').map(tool => <li key={tool}>{tool}</li>)}</ul>
-          {job.certificate && <a className="text-link" href={job.certificate}>View certificate</a>}
-        </div>
-      </article>
-    </div>
-    <button className="badge-flip-control" type="button" onClick={flip} aria-label={(flipped ? 'Show front of ' : 'Show details for ') + job.company}>
-      <RotateCw size={16} aria-hidden="true"/> {flipped ? 'Show front' : 'Flip for details'}
-    </button>
-  </div>
-}
-
-function Internships({ selected, setSelected }) {
-  const reducedMotion = useReducedMotion()
-  const job = internships[selected]
-  const brand = internshipBrands[job.company]
-
-  return <section id="internships" className="wrap">
-    <Heading label="Internships">Learning by building</Heading>
-    <div className="internship-display" style={{ '--badge-color': brand.color, '--badge-tint': brand.tint }}>
-      <div className="badge-stage" aria-live="polite" aria-atomic="true">
-        <AnimatePresence initial={false} mode={reducedMotion ? 'sync' : 'wait'}>
-          <motion.div key={job.company} className={brand.theme ? 'hanging-badge ' + brand.theme : 'hanging-badge'}
-            style={{ '--badge-color': brand.color, '--badge-tint': brand.tint }}
-            initial={reducedMotion ? false : { y: -150, rotateZ: 15, rotateY: 28, opacity: 0 }}
-            animate={reducedMotion ? { opacity: 1 } : {
-              y: 0, rotateZ: -3, rotateY: -8, opacity: 1,
-              transition: { type: 'spring', stiffness: 230, damping: 18, opacity: { duration: .2 } },
-            }}
-            exit={reducedMotion ? undefined : {
-              y: -148, rotateZ: -17, rotateY: -24, opacity: 0,
-              transition: { duration: .27, ease: 'easeIn' },
-            }}>
-            <span className="badge-strap" aria-hidden="true"/>
-            <span className="badge-clip" aria-hidden="true"/>
-            <InternshipBadge job={job} brand={brand}/>
-          </motion.div>
-        </AnimatePresence>
-      </div>
-      <div className="internship-dock" role="group" aria-label="Choose an internship">
-        {internships.map((entry, index) => <button type="button" key={entry.company}
-          aria-label={entry.company} title={entry.company} aria-pressed={index === selected}
-          onClick={() => setSelected(index)}>
-          <img src={asset(internshipBrands[entry.company].logo)} alt=""/>
-        </button>)}
-      </div>
-    </div>
-  </section>
-}
-
 const codingProfiles = [
-  { name: 'GitHub', handle: '@C-Harini', icon: Github, accent: 'mint' },
-  { name: 'LeetCode', handle: '@josh_naa', icon: Code2, accent: 'amber' },
-  { name: 'SkillRack', handle: 'C Harini', icon: Trophy, accent: 'blue' },
+  { name: 'GitHub', handle: '@C-Harini', icon: Github, accent: 'mint', image: 'github-profile.png', detail: '50 repositories' },
+  { name: 'LeetCode', handle: '@josh_naa', icon: Code2, accent: 'amber', image: 'leetcode-profile.jpg', detail: 'Rank #359,107' },
+  { name: 'SkillRack', handle: 'C Harini', icon: Trophy, accent: 'blue', image: 'skillrack-profile.png', detail: 'Rank #506' },
 ]
 
-const githubSnapshot = { public_repos: 50, followers: 3 }
-const codingSnapshotDate = '5 Dec 2026'
-const leetCodeSnapshotRank = 394944
-
-const skillRackSnapshot = {
-  summary: [['Rank', 522], ['Level', '0/10'], ['Gold', 0], ['Silver', 0], ['Bronze', 1809]],
-  programs: [['Programs solved', 2990], ['Code Test', 34], ['Code Track', 1648], ['DC', 488], ['DT', 426], ['Code Tutor', 394]],
-  languages: [['C', 1524], ['Java', 575], ['CPP23', 482], ['Python3', 355], ['SQL', 53], ['CPP', 1]],
-  certificates: 38,
-}
-
-function ProfileStats({ stats }) {
-  return <dl className="coding-stats">{stats.map(([label, value]) => <div key={label}>
-    <dt>{label}</dt><dd>{value.toLocaleString('en-US')}</dd>
-  </div>)}</dl>
-}
-
-function SkillRackScorecard() {
-  const { summary, programs, languages, certificates } = skillRackSnapshot
-  const highest = languages[0][1]
-  return <div className="skillrack-scorecard">
-    <h4>Programming summary</h4>
-    <ProfileStats stats={summary}/>
-    <h4>Program counts</h4>
-    <ProfileStats stats={programs}/>
-    <h4>Languages</h4>
-    <ul className="skillrack-languages">
-      {languages.map(([language, count]) => <li key={language}>
-        <span>{language}</span>
-        <span className="skillrack-track" aria-hidden="true"><span style={{ width: (count / highest * 100) + '%' }}/></span>
-        <strong>{count.toLocaleString('en-US')}</strong>
-      </li>)}
-    </ul>
-    <p className="skillrack-certificates"><Trophy size={19} aria-hidden="true"/> {certificates} certificates listed on SkillRack</p>
-  </div>
+function ProfileScreenshot({profile, close}) {
+  const [zoom, setZoom] = useState(false)
+  const {name, handle, image, detail, icon: Icon} = profile
+  return <Dialog kind={'coding-profile-preview ' + name.toLowerCase()} label={name + ' profile'} close={close} initialFocus=".close">
+    <div className="profile-bar">
+      <Icon size={22}/>
+      <div><h3>{name}</h3><small>{handle}</small></div>
+    </div>
+    <div className="profile-scroll">
+      <button className="profile-image" aria-label={zoom ? 'Fit screenshot' : 'Zoom screenshot'}
+        aria-pressed={zoom} onClick={() => setZoom(!zoom)}>
+        <img src={asset(image)} alt={name + ' profile for ' + handle + ', ' + detail}/>
+      </button>
+    </div>
+  </Dialog>
 }
 
 function Coding() {
@@ -541,26 +442,7 @@ function Coding() {
     window.clearTimeout(launchTimer.current)
     launchAudio.current?.pause()
   }, [])
-  const [github, setGithub] = useState(null)
 
-  useEffect(() => {
-    const controller = new AbortController()
-    fetch('https://api.github.com/users/C-Harini', { signal: controller.signal })
-      .then(response => {
-        if (!response.ok) throw new Error('GitHub profile unavailable')
-        return response.json()
-      })
-      .then(data => {
-        if (Number.isInteger(data.public_repos) && Number.isInteger(data.followers)) setGithub(data)
-      })
-      .catch(() => {
-        // Keep the dated snapshot when the API is unavailable.
-      })
-    return () => controller.abort()
-  }, [])
-
-  const githubCounts = github ?? githubSnapshot
-  const profileUrl = socials.find(([name]) => name === openProfile)?.[1]
 
   function launchProfile(name) {
     if (launchTimer.current !== null) return
@@ -568,15 +450,6 @@ function Coding() {
       launchTimer.current = null
       launchAudio.current?.pause()
       setLaunching(null)
-      if (name !== 'SkillRack') {
-        const url = socials.find(([label]) => label === name)[1]
-        const popup = window.open('', '_blank', 'popup,width=760,height=680')
-        if (popup) {
-          popup.opener = null
-          popup.location.replace(url)
-          return
-        }
-      }
       setOpenProfile(name)
     }
 
@@ -613,49 +486,19 @@ function Coding() {
       </div>
     </div>}
     <div className="coding-tiles">
-      {codingProfiles.map(({ name, handle, icon: Icon, accent }) => {
+      {codingProfiles.map(({ name, handle, icon: Icon, accent, detail }) => {
         const content = <>
           <span className="coding-glyph"><Icon size={36} aria-hidden="true"/><span className="coding-tile-open" aria-hidden="true"><Rocket size={15}/></span></span>
           <span className="coding-tile-name">{name}</span>
           <span className="coding-tile-handle">{handle}</span>
-          <span className="coding-tile-detail">{name === 'GitHub' ? 'No public platform rank'
-            : 'Rank #' + (name === 'SkillRack' ? skillRackSnapshot.summary[0][1] : leetCodeSnapshotRank).toLocaleString('en-US')}</span>
-          {name !== 'GitHub' && <small>Snapshot · {codingSnapshotDate}</small>}
+          <span className="coding-tile-detail">{detail}</span>
         </>
         return <button key={name} id={'coding-' + name.toLowerCase()} type="button" className={'coding-tile' + (launching === name ? ' is-launching' : '')} data-accent={accent}
-          aria-label={'Open ' + name + ' profile'} aria-haspopup={name === 'SkillRack' ? 'dialog' : undefined} onClick={() => launchProfile(name)}>{content}</button>
+          aria-label={'Open ' + name + ' profile'} aria-haspopup="dialog" onClick={() => launchProfile(name)}>{content}</button>
       })}
     </div>
-    {openProfile && <Dialog kind="coding-profile-preview" label={openProfile + ' profile'} close={() => setOpenProfile(null)}>
-      <div className="coding-profile-preview-title">
-        <h3>{openProfile} profile</h3>
-        <a href={profileUrl} target="_blank" rel="noopener noreferrer">Open in new tab <ArrowUpRight size={15} aria-hidden="true"/></a>
-      </div>
-      {openProfile === 'SkillRack' ? <>
-        <iframe title="Original SkillRack profile" src={profileUrl} sandbox="allow-scripts allow-same-origin" referrerPolicy="no-referrer"/>
-        <details className="skillrack-snapshot"><summary>Saved scorecard · {codingSnapshotDate}</summary><SkillRackScorecard/></details>
-      </> : <div className="coding-profile-preview-content">
-        {openProfile === 'GitHub' ? <>
-          <h4><Github size={24} aria-hidden="true"/> @C-Harini</h4>
-          <p>{github ? 'Live GitHub data' : 'Snapshot · ' + codingSnapshotDate}</p>
-          <ProfileStats stats={ [['Public repositories', githubCounts.public_repos], ['Followers', githubCounts.followers]] }/>
-          <h4>Repositories from this portfolio</h4>
-          <ul>{projects.filter(project => project.github).slice(0, 4).map(project =>
-            <li key={project.title}><a href={project.github} target="_blank" rel="noopener noreferrer">{project.title}</a></li>
-          )}</ul>
-        </> : <>
-          <h4><Code2 size={24} aria-hidden="true"/> @josh_naa</h4>
-          <ProfileStats stats={ [['Profile rank', leetCodeSnapshotRank]] }/>
-          <p>Snapshot · {codingSnapshotDate}</p>
-          <a className="button secondary" href={profileUrl} target="_blank" rel="noopener noreferrer">View LeetCode activity</a>
-        </>}
-      </div>}
-    </Dialog>}
+    {openProfile && <ProfileScreenshot profile={codingProfiles.find(p => p.name === openProfile)} close={() => setOpenProfile(null)}/>}
   </section>
-}
-
-function Activities() {
-  return <section id="activities" className="wrap"><Heading label="Activities">Beyond the coursework</Heading><div className="activity-list">{activities.map(item => <article key={item.name}><span className="eyebrow">{item.date}</span><h3>{item.name}</h3><p>{item.result}</p></article>)}</div></section>
 }
 
 function Contact({ onOpen }) {
@@ -740,7 +583,7 @@ function App() {
   const [projectOrigin, setProjectOrigin] = useState(null)
   const [contactOpen, setContactOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
-  const [internship, setInternship] = useState(0)
+  const [internship, setInternship] = useState(null)
 
   useEffect(() => {
     function shortcut(event) {
@@ -771,7 +614,7 @@ function App() {
   }
 
   return <MotionConfig reducedMotion="user"><a className="skip" href="#home">Skip to content</a><Header onContact={() => setContactOpen(true)} onSearch={() => setSearchOpen(true)}/><main>
-    <Hero/><About/><Education/><Skills onProject={openProject}/><Projects onProject={openProject} dialogOpen={project !== null || contactOpen || searchOpen}/><Internships selected={internship} setSelected={setInternship}/><section id="achievements" className="wrap"><Heading label="Achievements">My achievement diary</Heading><AchievementDiary/></section><Coding/><Activities/><Contact onOpen={() => setContactOpen(true)}/>
+    <Hero/><About/><Education/><Skills onProject={openProject}/><Projects onProject={openProject} dialogOpen={project !== null || contactOpen || searchOpen}/><section id="internships" className="wrap"><Heading label="Internships">Learning by building</Heading><InternshipSection selected={internship} setSelected={setInternship}/></section><section id="achievements" className="wrap"><Heading label="Achievements">My achievement diary</Heading><AchievementDiary/></section><Coding/><Contact onOpen={() => setContactOpen(true)}/>
   </main><footer className="wrap footer"><span>© {new Date().getFullYear()} Harini C</span><a href="#home">Back to top</a></footer>
   {contactOpen && <ContactMessage close={() => setContactOpen(false)}/>}
   {searchOpen && <PortfolioSearch close={() => setSearchOpen(false)} jump={jumpTo} openProject={index => { setSearchOpen(false); openProject(index) }}/> }
