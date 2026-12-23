@@ -1,0 +1,55 @@
+.ink-sheet {
+  --pen:#214971; --hand:'Caveat','Segoe Print',cursive;
+  display:grid; grid-template-columns:1.6fr 1fr; align-items:center; gap:6%;
+  position:relative; padding:clamp(30px,4vw,50px) 6%; text-align:left; color:var(--pen);
+  border:1px solid #ced5d9; box-shadow:0 10px 22px #3747590e; background:#fffdf6;
+}
+.ink-hello { color:var(--pen); font:500 clamp(1.5rem,2.6vw,2rem)/1.2 var(--hand); }
+.ink-copy h1 { margin:6px 0 18px; }
+.signature { display:block; width:min(100%,450px); overflow:visible; }
+.signature path,.ink-art path { fill:none; stroke:var(--pen); stroke-width:5; stroke-linecap:round; stroke-linejoin:round; }
+.signature path:last-child { stroke:#d08758; stroke-width:4; }
+.ink-art { width:12%; position:absolute; pointer-events:none; }
+.ink-art path { stroke-width:2; }
+.ink-role { font:650 clamp(.98rem,1.45vw,1.18rem)/1.45 var(--heading); color:var(--pen); }
+.ink-role span { color:#bf7647; padding:0 3px; }
+.ink-copy .intro-summary { font-size:clamp(.95rem,1.32vw,1.05rem); margin:12px 0 0; }
+.ink-details { display:grid; gap:16px; justify-items:center; text-align:center; }
+.ink-picture { width:clamp(112px,11vw,144px); position:relative; }
+.ink-picture img { width:100%; height:auto; aspect-ratio:1; }
+.ink-college { display:grid; gap:4px; }
+.ink-college strong { font:650 1.13rem var(--heading); }
+.ink-college span { color:#526375; font-size:.87rem; }
+.ink-details mark { color:var(--pen); display:flex; align-items:center; gap:6px; font:600 1rem var(--heading); padding:6px 10px; background:linear-gradient(176deg,transparent 10%,#f9d7bb 11% 86%,transparent 87%); }
+.postcard { border:8px solid; border-image:repeating-linear-gradient(130deg,#7091b3 0 15px,#fffdf7 15px 28px,#e7ab8a 28px 43px,#fffdf7 43px 56px) 8; }
+.postcard .ink-details { border-left:1px solid #c8d5e1; padding-left:10%; }
+.postcard .ink-picture { margin-left:25%; rotate:6deg; padding:11px; background:#d6e7f4; outline:1px dashed #7894af; outline-offset:-5px; }
+.postcard img { border-radius:0; }
+.postcard .ink-art { top:22%; right:20%; rotate:-12deg; opacity:.74; }
+.postcard .signature path:nth-child(2) { --stroke:.46s; }
+.postcard .signature path:nth-child(3) { --stroke:1.07s; }
+.postcard .signature path:last-child { --stroke:1.5s; }
+@media(prefers-reduced-motion:no-preference) {
+  .signature path { stroke-dasharray:1; animation:ink-write .46s ease-out calc(var(--reveal) + .18s + var(--stroke,0s)) both; }
+  .postcard .signature path { animation-duration:.62s; }
+  .ink-sheet mark { animation:ink-marker .45s calc(var(--reveal) + 1.55s) both; }
+  .ink-art { animation:intro-rise .6s calc(var(--reveal) + .85s) both; }
+  .ink-picture { animation:intro-rise .5s calc(var(--reveal) + .35s) both; }
+
+}
+@media(max-width:760px) {
+  .ink-sheet { grid-template-columns:100%; gap:24px; padding:25px 6%; }
+  .ink-sheet .ink-details { display:grid; grid-template-columns:24% 1fr; align-items:center; gap:8px; border:0; padding:0; }
+  .ink-sheet .ink-picture { grid-row:span 2; width:100%; max-width:92px; margin:0; }
+  .ink-sheet .ink-college { text-align:center; }
+  .ink-college strong { font-size:.97rem; }
+  .ink-college span { font-size:.77rem; }
+  .ink-art { display:none; }
+  .ink-sheet .signature { width:min(95%,350px); }
+  .ink-sheet .intro-summary { margin-bottom:0; }
+
+
+
+
+  .postcard .ink-picture { padding:6px; }
+}

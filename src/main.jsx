@@ -1,16 +1,20 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { Medal, Award, Film, Satellite, Database, BrainCircuit, Mic } from 'lucide-react'
+import Toolbox from './Toolbox'
+import GitHubCity from './GitHubCity'
 import { Command } from 'cmdk'
 import { createRoot } from 'react-dom/client'
 import { motion, MotionConfig, useReducedMotion } from 'framer-motion'
-import { ArrowDown, ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronRight, Code2, Download, Github, GraduationCap, Instagram, Linkedin, Mail, Ellipsis, Pause, Phone, Play, Rocket, Search, Trophy, Volume2, VolumeX, X } from 'lucide-react'
-import { asset, internships, personal, skills, socials } from './portfolio'
+import { ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronRight, Code2, Download, Github, Instagram, Linkedin, Mail, Ellipsis, Pause, Phone, Play, Rocket, Search, Trophy, Volume2, VolumeX, X } from 'lucide-react'
+import { asset, internships, personal, socials } from './portfolio'
 import InternshipSection from './Internships'
 import AchievementDiary from './AchievementDiary'
 import { projects } from './work'
 import './style.css'
+import Introductions from './Introductions'
 
 const nav = [
-  ['home', 'Home'], ['about', 'About'], ['education', 'Education'], ['skills', 'Skills'],
+  ['home', 'Home'], ['skills', 'Skills'],
   ['projects', 'Projects'], ['internships', 'Internships'], ['achievements', 'Achievements'],
   ['coding', 'Coding'], ['contact', 'Contact'],
 ]
@@ -19,7 +23,7 @@ function Resume() {
   return personal.resume && <a className="button secondary" href={personal.resume} download><Download size={16}/> Resume</a>
 }
 
-const primaryLinks = { about: 'About', skills: 'Skills', projects: 'Projects', internships: 'Experience' }
+const primaryLinks = { skills: 'Skills', projects: 'Projects', internships: 'Experience' }
 
 function Header({ onContact, onSearch }) {
   const [active, setActive] = useState('home')
@@ -121,90 +125,14 @@ function Heading({ label, children }) {
   </motion.div>
 }
 
-function Hero() {
-  const reduced = useReducedMotion()
-  return <section id="home" className="hero wrap">
-    <motion.div className="intro" initial={reduced ? false : { y: 18 }} animate={{ y: 0 }} transition={{ duration: .55 }}>
-      <p className="eyebrow"><span className="dot"/> AI / ML & Full-Stack Development</p>
-      <h1>Harini <em>C.</em></h1>
-      <p className="tagline">I build software for everyday problems.</p>
-      <p className="lede">Computer science engineering student working across AI, machine learning, and full-stack development.</p>
-      <div className="actions"><a className="button" href="#projects">Explore projects</a><Resume/><a className="button secondary" href="#contact">Get in touch</a></div>
-    </motion.div>
-    <HeroBlinds/>
-    <div className="hero-foot"><a href="#about"><ArrowDown size={16}/> About me</a><a href={socials[0][1]}><Github size={17}/> GitHub</a></div>
-  </section>
-}
-
-function HeroBlinds() {
-  const [amount, setAmount] = useState(0)
-  const drag = useRef(null)
-  const open = amount >= .85
-
-  function stop(event) {
-    if (!drag.current) return
-    const { y, start } = drag.current
-    drag.current = null
-    if (event.type === 'pointercancel') {
-      setAmount(start)
-    } else if (Math.abs(event.clientY - y) > 6) {
-      const distance = event.clientY - y
-      setAmount(distance > 25 ? 1 : distance < -25 ? 0 : start)
-    }
-  }
-
-  return <div className="hero-blinds">
-    <div className={'window' + (open ? ' window-open' : '')}>
-      <div className="bio" id="hero-introduction" aria-hidden={!open}>
-        <p className="eyebrow">{personal.school}</p>
-        <h2>Curious by nature.<br/>An engineer in the making.</h2>
-        <p>I enjoy turning ideas into practical software, from web apps to machine learning experiments.</p>
-      </div>
-      <div className="slats" aria-hidden="true">{Array.from({ length: 14 }, (_, i) => <i key={i} style={{ transform: 'rotateX(' + amount * 86 + 'deg)', transitionDelay: i * 9 + 'ms' }}/>)}</div>
-      <div className="cord" aria-hidden="true" onPointerDown={event => {
-        drag.current = { y: event.clientY, start: amount }
-        event.currentTarget.setPointerCapture(event.pointerId)
-      }} onPointerMove={event => {
-        if (drag.current) setAmount(Math.min(1, Math.max(0, drag.current.start + (event.clientY - drag.current.y) / 100)))
-      }} onPointerUp={stop} onPointerCancel={stop}><span/></div>
-    </div>
-    <button className="button secondary blinds-toggle" aria-controls="hero-introduction" aria-expanded={open}
-      onClick={() => setAmount(open ? 0 : 1)}>{open ? 'Close blinds' : 'Open blinds'}</button>
-  </div>
-}
-
-function About() {
-  return <section id="about" className="wrap split">
-    <Heading label="About me">Beyond the classroom</Heading>
-    <div className="about-copy">
-      <p>{personal.bio}</p>
-      <p>My interests include data structures, algorithms, and building software that can grow with its users.</p>
-    </div>
-  </section>
-}
-
-function Education() {
-  return <section id="education" className="wrap education">
-    <Heading label="Education">Academic journey</Heading>
-    <div className="academic"><div><GraduationCap size={28}/><h3>{personal.school}</h3><p>{personal.degree}</p>{personal.period && <p>{personal.period}</p>}</div><div className="grade"><strong>{personal.cgpa}</strong><span>CGPA</span></div></div>
-  </section>
-}
-
-function Skills({ onProject }) {
-  const [selection, setSelection] = useState('Python')
-  const [hovered, setHovered] = useState(null)
-  const current = hovered ?? selection
-  const related = projects.filter(project => project.stack.includes(current))
+function Skills() {
   return <section id="skills" className="wrap">
     <Heading label="Technical skills">My toolbox</Heading>
-    <div className="toolbox">
-      <div>{skills.map(([group, tools]) => <div className="skill-row" key={group}><h3>{group}</h3><div className="chips">{tools.map(tool => <button key={tool} aria-pressed={selection === tool} onMouseEnter={() => setHovered(tool)} onMouseLeave={() => setHovered(null)} onClick={() => setSelection(tool)}>{tool}</button>)}</div></div>)}</div>
-      <aside className="skill-detail"><Code2/><h3>{current}</h3><p>Related portfolio projects</p>{related.length ? related.map(project => <button className="text-link" key={project.title} onClick={() => onProject(projects.indexOf(project))}>{project.title}</button>) : <p>Projects using this technology aren’t listed here yet.</p>}</aside>
-    </div>
+    <Toolbox/>
   </section>
 }
 
-const cycle = (index) => (index + projects.length) % projects.length
+const cycle = (index) => ((index % projects.length) + projects.length) % projects.length
 
 function Projects({ onProject, dialogOpen }) {
   const [position, setPosition] = useState(0)
@@ -218,7 +146,8 @@ function Projects({ onProject, dialogOpen }) {
   const [engaged, setEngaged] = useState(false)
   const pointer = useRef(null)
   const suppressClick = useRef(false)
-  const active = ((position % projects.length) + projects.length) % projects.length
+  const centered = Math.round(position + phase)
+  const active = cycle(Math.round(position + phase + offset))
   const featured = projects[active]
 
   useEffect(() => {
@@ -251,7 +180,7 @@ function Projects({ onProject, dialogOpen }) {
   function rotateBy(steps) {
     progress.current = 0
     setPhase(0)
-    setPosition(current => current + steps)
+    setPosition(centered + steps)
   }
 
   function endDrag(event) {
@@ -320,7 +249,7 @@ function Projects({ onProject, dialogOpen }) {
             tabIndex={foreground ? 0 : -1} aria-label={'Open ' + project.title}
             onClick={event => {
               if (suppressClick.current && event.detail !== 0) return
-              onProject(index, event.currentTarget.getBoundingClientRect())
+              onProject(index)
             }}>
             {project.img ? <img draggable="false" loading="lazy" src={asset(project.img)} alt=""/> : <span className="project-flow" aria-hidden="true">
               <span className="flow-title">{project.title}</span>
@@ -330,9 +259,24 @@ function Projects({ onProject, dialogOpen }) {
         })}
       </div>
     </div>
-    <div className="wrap project-selection">
-      <div aria-live={rotating ? 'off' : 'polite'}><p className="eyebrow">{featured.tag}</p><h3>{featured.title}</h3></div>
-      <div className="project-actions"><p>Drag or swipe to browse</p><button className="button" onClick={() => onProject(active)}>View project</button></div>
+    <div className="project-selection" onMouseEnter={() => setEngaged(true)} onMouseLeave={() => setEngaged(false)}
+      onFocus={() => setEngaged(true)} onBlur={() => setEngaged(false)}>
+      <button className="project-caption" onClick={() => onProject(active)} aria-label={'View project: ' + featured.title}>
+        <span key={active} className="caption-art" aria-hidden="true">
+          {featured.img ? <img src={asset(featured.img)} alt=""/> : <Satellite/>}
+        </span>
+        <span className="caption-copy" aria-live={rotating ? 'off' : 'polite'}>
+          <span key={active}><small>{featured.tag}</small><strong>{featured.title}</strong></span>
+        </span>
+        <span className="caption-arrow"><ArrowUpRight size={23}/></span>
+      </button>
+      <div className="project-dots" role="group" aria-label="Choose a project preview">
+        {projects.map((item,i) => <button key={item.title} aria-label={'Preview ' + item.title}
+          aria-pressed={active === i} onClick={() => {
+            const forward = cycle(i - active)
+            rotateBy(forward > projects.length / 2 ? forward - projects.length : forward)
+          }}/>)}
+      </div>
     </div>
   </section>
 }
@@ -358,76 +302,169 @@ function Dialog({ children, close, kind, label, initialFocus, style }) {
   </dialog>
 }
 
-function ProjectDetails({ index, update, close, origin }) {
-  const reveal = origin && {
-    '--case-origin': 'inset(' + Math.max(0, origin.top) + 'px ' +
-      Math.max(0, innerWidth - origin.right) + 'px ' +
-      Math.max(0, innerHeight - origin.bottom) + 'px ' +
-      Math.max(0, origin.left) + 'px round 14px)',
-  }
+function ProjectDetails({ index, update, close }) {
   const project = projects[index]
-  const title = useRef(null)
+  const strip = useRef(null)
+  const body = useRef(null)
+  const reduced = useReducedMotion()
+  const [chapter, setChapter] = useState('Overview')
+  const notes = [['Problem',project.problem], ['Solution',project.solution], ['My contribution',project.contribution], ['Challenges',project.challenges]].filter(([,value]) => value)
+  const chapters = ['Overview', 'Features', ...(notes.length ? ['Process'] : [])]
   function select(next) {
+    if (next === index) return
+    setChapter('Overview')
     update(cycle(next))
-    title.current.focus()
-    title.current.closest('dialog').scrollTop = 0
   }
-  return <Dialog kind={reveal ? 'case-study case-morph' : 'case-study'} style={reveal} label={project.title} close={close} initialFocus=".case-inner h2">
-    <div className="case-inner">
-      <aside className="case-rail" aria-label="Project information">
-        <p className="eyebrow">{project.tag}</p>
-        <h2 ref={title} tabIndex={-1}>{project.title}</h2>
-        <div className="case-stack">
-          <h3>Technology stack</h3>
-          <ul>{project.stack.map(tool => <li key={tool}>{tool}</li>)}</ul>
+  useEffect(() => {
+    const reel = strip.current
+    const frame = reel.children[index]
+    reel.scrollTo({left:frame.offsetLeft - (reel.clientWidth-frame.clientWidth)/2, behavior:reduced ? 'instant' : 'smooth'})
+    body.current.scrollTop = 0
+  }, [index, reduced])
+  return <Dialog kind="screening" label={project.title} close={close} initialFocus=".screening h2">
+    <div className="cinema" onKeyDown={e => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+      e.preventDefault()
+      const next = cycle(index + (e.key === 'ArrowRight' ? 1 : -1))
+      select(next)
+      if (strip.current.contains(e.target)) strip.current.children[next].focus({preventScroll:true})
+    }}>
+      <div className="show-title"><Film size={20}/> Selected work <span>{String(index+1).padStart(2,'0')} / {String(projects.length).padStart(2,'0')}</span></div>
+      <div className="show-body" ref={body}>
+        <div className="show-screen" key={index}>
+          {project.img ? <img src={asset(project.img)} alt={project.title+' preview'}/> :
+            <ol className="show-flow" aria-label="Architecture and workflow">{project.flow?.map((step,i) => {
+              const Icon = [Satellite, Database, BrainCircuit, Mic][i] || Code2
+              return <li key={step} style={{animationDelay:i*.1+'s'}}><Icon size={22}/>{step}</li>
+            })}</ol>}
         </div>
-        {(project.github || project.demo) && <div className="case-links">
-          {project.github && <a href={project.github}><Github size={17}/> View repository</a>}
-          {project.demo && <a href={project.demo}>Live demo <ArrowUpRight size={16}/></a>}
-        </div>}
-      </aside>
-      <div className="case-notebook">
-        <section className="case-entry">
-          <h3>Overview</h3>
-          <p>{project.desc}</p>
-          {project.img && <figure className="case-figure">
-            <img className="case-image" src={asset(project.img)} alt={project.title + ' project preview'}/>
-          </figure>}
-        </section>
-        {[[ 'Problem', project.problem ], [ 'Solution', project.solution ], [ 'My contribution', project.contribution ], ['Challenges and solutions', project.challenges]].map(([label, description]) => description && <section className="case-entry" key={label}><h3>{label}</h3><p>{description}</p></section>)}
-        <section className="case-entry"><h3>Features</h3><ul className="case-checklist">
-          {project.features.map(feature => <li key={feature}><Check size={17} aria-hidden="true"/>{feature}</li>)}
-        </ul></section>
-        {project.flow && <section className="case-entry"><h3>Architecture &amp; workflow</h3><ol className="case-flow">
-          {project.flow.map(step => <li key={step}>{step}</li>)}
-        </ol></section>}
-        <div className="page-controls"><button className="button secondary" onClick={() => select(index - 1)}><ChevronLeft size={18}/> Previous project</button><button className="button secondary" onClick={() => select(index + 1)}>Next project <ChevronRight size={18}/></button></div>
+        <div className="show-notes">
+          <p className="eyebrow">{project.tag}</p>
+          <h2 tabIndex={-1} aria-live="polite">{project.title}</h2>
+          <div className="show-tabs" role="group" aria-label="Project details">
+            {chapters.map(name => <button key={name} aria-pressed={chapter===name} onClick={() => setChapter(name)}>{name}</button>)}
+          </div>
+          <div className="show-copy" key={index+chapter}>
+            {chapter==='Overview' && <p>{project.desc}</p>}
+            {chapter==='Features' && project.features.map(feature => <p className="show-feature" key={feature}><Check size={17}/>{feature}</p>)}
+            {chapter==='Process' && notes.map(([title,text]) => <p key={title}><b>{title}</b> {text}</p>)}
+          </div>
+          <div className="show-stack">{project.stack.map(tool => <span key={tool}>{tool}</span>)}</div>
+          <div className="show-links">
+            {project.demo && <a className="button" href={project.demo} target="_blank" rel="noopener noreferrer">Live demo <ArrowUpRight size={16}/></a>}
+            {project.github && <a className="button secondary" href={project.github} target="_blank" rel="noopener noreferrer"><Github size={16}/>Repository</a>}
+          </div>
+        </div>
+      </div>
+      <div className="show-controls">
+        <button className="icon" aria-label="Previous project" onClick={() => select(index-1)}><ChevronLeft/></button>
+        <div ref={strip} className="show-reel" role="group" aria-label="Project filmstrip">
+          {projects.map((entry,i) => <button key={entry.title} aria-label={entry.title} title={entry.title}
+            aria-pressed={i===index} onClick={() => select(i)}>
+            {entry.img ? <img src={asset(entry.img)} alt=""/> : <Satellite/>}
+            <span>{String(i+1).padStart(2,'0')}</span>
+          </button>)}
+        </div>
+        <button className="icon" aria-label="Next project" onClick={() => select(index+1)}><ChevronRight/></button>
       </div>
     </div>
   </Dialog>
 }
 
+
 const codingProfiles = [
-  { name: 'GitHub', handle: '@C-Harini', icon: Github, accent: 'mint', image: 'github-profile.png', detail: '50 repositories' },
-  { name: 'LeetCode', handle: '@josh_naa', icon: Code2, accent: 'amber', image: 'leetcode-profile.jpg', detail: 'Rank #359,107' },
-  { name: 'SkillRack', handle: 'C Harini', icon: Trophy, accent: 'blue', image: 'skillrack-profile.png', detail: 'Rank #506' },
+  { name: 'GitHub', handle: '@C-Harini', icon: Github, accent: 'mint', detail: '50 repositories' },
+  { name: 'LeetCode', handle: '@josh_naa', icon: Code2, accent: 'amber', detail: 'Rank #359,107' },
+  { name: 'SkillRack', handle: 'C Harini', icon: Trophy, accent: 'blue', detail: 'Rank #506' },
 ]
 
-function ProfileScreenshot({profile, close}) {
-  const [zoom, setZoom] = useState(false)
-  const {name, handle, image, detail, icon: Icon} = profile
-  return <Dialog kind={'coding-profile-preview ' + name.toLowerCase()} label={name + ' profile'} close={close} initialFocus=".close">
+function profileLink(name) {
+  return socials.find(([label]) => label === name)[1]
+}
+
+function openMiniWindow(name) {
+  const width = Math.min(940, screen.availWidth)
+  const height = Math.min(740, screen.availHeight)
+  const left = Math.round(window.screenX + (window.outerWidth - width) / 2)
+  const top = Math.round(window.screenY + (window.outerHeight - height) / 2)
+  const popup = window.open('', '_blank', 'popup,width=' + width + ',height=' + height + ',left=' + left + ',top=' + top)
+  if (!popup) return false
+  popup.opener = null
+  popup.location.replace(profileLink(name))
+  return true
+}
+
+function ProfileWindow({profile, close}) {
+  const {name, handle, icon: Icon} = profile
+  return <Dialog kind="coding-profile-preview" label={name + ' profile'} close={close} initialFocus=".close">
     <div className="profile-bar">
       <Icon size={22}/>
       <div><h3>{name}</h3><small>{handle}</small></div>
     </div>
-    <div className="profile-scroll">
-      <button className="profile-image" aria-label={zoom ? 'Fit screenshot' : 'Zoom screenshot'}
-        aria-pressed={zoom} onClick={() => setZoom(!zoom)}>
-        <img src={asset(image)} alt={name + ' profile for ' + handle + ', ' + detail}/>
-      </button>
-    </div>
+      <div className="profile-retry">
+        <p>Your browser blocked the mini window.</p>
+        <a className="button" href={profileLink(name)} onClick={event => {
+          if (openMiniWindow(name)) event.preventDefault()
+          close()
+        }}>Open {name} profile <ArrowUpRight size={16}/></a>
+      </div>
   </Dialog>
+}
+
+// Daily activity levels from the supplied calendar, through December 22.
+const activityMonths = [
+  ['Jan', '4000040040444000040400000000000'],
+  ['Feb', '0000000000000000000000000000'],
+  ['Mar', '0000020130000020000000000000100'],
+  ['Apr', '000040000000000001000000000000'],
+  ['May', '3341114111002131211113143121121'],
+  ['Jun', '410100011211034343410443021043'],
+  ['Jul', '2100001411123031042110113141101'],
+  ['Aug', '4413134233313432111121313212123'],
+  ['Sep', '432111344441341111143411121112'],
+  ['Oct', '2121212041301413111113434113121'],
+  ['Nov', '111311122112111421124311311144'],
+  ['Dec', '4411133112013234314420'],
+]
+const activityColors = ['#e6ded1', '#b5dcc8', '#76bea1', '#368968', '#125944']
+
+const LeetCodeScore = React.memo(function LeetCodeScore() {
+  return <span id="leetcode-score">
+    <span className="earned-badges"><Award size={18}/> 3 badges earned</span>
+    <svg viewBox="-110 -110 220 220" role="img" aria-label="386 solved. Daily activity from January to December. Darker green dots show higher activity.">
+      {activityMonths.map(([month,days],i) => {
+        const angle = i * Math.PI / 6
+        return <g key={month}>
+          <text x={96*Math.sin(angle)} y={-96*Math.cos(angle)}>{month}</text>
+          {Array.from(days,(level,j) => {
+            const theta = angle + (Math.floor(j/7)-2)*.091
+            const radius = 45 + j%7*6.1
+            return <circle key={j} cx={radius*Math.sin(theta)} cy={-radius*Math.cos(theta)}
+              r={1.85 + j%7*.115} fill={activityColors[level]}/>
+          })}
+        </g>
+      })}
+      <text className="lc-total" y="-6">386</text>
+      <text y="16">Solved</text>
+    </svg>
+    <span className="lc-levels">
+      <span><b>184</b>Easy</span><span><b>171</b>Medium</span><span><b>31</b>Hard</span>
+    </span>
+  </span>
+})
+
+function SkillRackBook() {
+  return <span id="skillrack-book">
+    <span className="score-page">
+      <span>Programs solved</span><strong>3,021</strong>
+      <span className="score-daily"><b>503</b>Daily challenges</span>
+      <span className="score-daily"><b>440</b>Daily tests</span>
+    </span>
+    <span className="score-page">
+      <span>Rank</span><strong>#506</strong>
+      <span className="score-bronze"><Medal size={34} strokeWidth={1.6}/><b>1,838</b>Bronze medals</span>
+    </span>
+  </span>
 }
 
 function Coding() {
@@ -450,7 +487,7 @@ function Coding() {
       launchTimer.current = null
       launchAudio.current?.pause()
       setLaunching(null)
-      setOpenProfile(name)
+      if (!openMiniWindow(name)) setOpenProfile(name)
     }
 
     if (soundEnabled && !reducedMotion) {
@@ -494,10 +531,17 @@ function Coding() {
           <span className="coding-tile-detail">{detail}</span>
         </>
         return <button key={name} id={'coding-' + name.toLowerCase()} type="button" className={'coding-tile' + (launching === name ? ' is-launching' : '')} data-accent={accent}
-          aria-label={'Open ' + name + ' profile'} aria-haspopup="dialog" onClick={() => launchProfile(name)}>{content}</button>
+          aria-label={'Open ' + name + ' profile'}
+          aria-describedby={{GitHub:'github-city', SkillRack:'skillrack-book', LeetCode:'leetcode-score'}[name]}
+          onClick={() => launchProfile(name)}>
+          {content}
+          {name === 'GitHub' && <GitHubCity/>}
+          {name === 'SkillRack' && <SkillRackBook/>}
+          {name === 'LeetCode' && <LeetCodeScore/>}
+        </button>
       })}
     </div>
-    {openProfile && <ProfileScreenshot profile={codingProfiles.find(p => p.name === openProfile)} close={() => setOpenProfile(null)}/>}
+    {openProfile && <ProfileWindow profile={codingProfiles.find(p => p.name === openProfile)} close={() => setOpenProfile(null)}/>}
   </section>
 }
 
@@ -578,9 +622,22 @@ function PortfolioSearch({ close, openProject, jump }) {
   </Dialog>
 }
 
+function TheatreOpening() {
+  const reduced = useReducedMotion()
+  const [visible, setVisible] = useState(() => !location.hash && !window.scrollY)
+  if (!visible || reduced) return null
+  return <div className="theatre-opening" aria-hidden="true"
+    onAnimationEnd={event => {
+      if (event.target === event.currentTarget) setVisible(false)
+    }}>
+    <div className="theatre-wing"><div/></div>
+    <div className="theatre-wing"><div/></div>
+    <span className="theatre-mark wordmark">harini<span>.</span></span>
+  </div>
+}
+
 function App() {
   const [project, setProject] = useState(null)
-  const [projectOrigin, setProjectOrigin] = useState(null)
   const [contactOpen, setContactOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [internship, setInternship] = useState(null)
@@ -596,8 +653,7 @@ function App() {
     return () => removeEventListener('keydown', shortcut)
   }, [searchOpen])
 
-  function openProject(index, origin = null) {
-    setProjectOrigin(origin)
+  function openProject(index) {
     setProject(index)
   }
 
@@ -613,12 +669,12 @@ function App() {
     })
   }
 
-  return <MotionConfig reducedMotion="user"><a className="skip" href="#home">Skip to content</a><Header onContact={() => setContactOpen(true)} onSearch={() => setSearchOpen(true)}/><main>
-    <Hero/><About/><Education/><Skills onProject={openProject}/><Projects onProject={openProject} dialogOpen={project !== null || contactOpen || searchOpen}/><section id="internships" className="wrap"><Heading label="Internships">Learning by building</Heading><InternshipSection selected={internship} setSelected={setInternship}/></section><section id="achievements" className="wrap"><Heading label="Achievements">My achievement diary</Heading><AchievementDiary/></section><Coding/><Contact onOpen={() => setContactOpen(true)}/>
+  return <MotionConfig reducedMotion="user"><TheatreOpening/><a className="skip" href="#home">Skip to content</a><Header onContact={() => setContactOpen(true)} onSearch={() => setSearchOpen(true)}/><main>
+    <Introductions resume={<Resume/>}/><Skills/><Projects onProject={openProject} dialogOpen={project !== null || contactOpen || searchOpen}/><section id="internships" className="wrap"><Heading label="Internships">Learning by building</Heading><InternshipSection selected={internship} setSelected={setInternship}/></section><section id="achievements" className="wrap"><Heading label="Achievements">My achievement diary</Heading><AchievementDiary/></section><Coding/><Contact onOpen={() => setContactOpen(true)}/>
   </main><footer className="wrap footer"><span>© {new Date().getFullYear()} Harini C</span><a href="#home">Back to top</a></footer>
   {contactOpen && <ContactMessage close={() => setContactOpen(false)}/>}
   {searchOpen && <PortfolioSearch close={() => setSearchOpen(false)} jump={jumpTo} openProject={index => { setSearchOpen(false); openProject(index) }}/> }
-  {project !== null && <ProjectDetails origin={projectOrigin} index={project} update={setProject} close={() => setProject(null)}/>}</MotionConfig>
+  {project !== null && <ProjectDetails index={project} update={setProject} close={() => setProject(null)}/>}</MotionConfig>
 }
 
 createRoot(document.getElementById('root')).render(<App/>)

@@ -177,11 +177,28 @@ export default function AchievementDiary() {
   const closed = phase === 'closed'
   const reading = phase === 'reading'
   useEffect(() => () => animation.current?.stop(), [])
+  const canAutoClose = reading || phase === 'opening'
+  useEffect(() => {
+    if (!canAutoClose) return
+    const start = window.scrollY
+    function onScroll() {
+      if (Math.abs(window.scrollY - start) < 14) return
+      window.removeEventListener('scroll', onScroll)
+      drag.current = null
+      animation.current?.stop()
+      setLeaf(null)
+      fold(true)
+    }
+    window.addEventListener('scroll', onScroll, {passive:true})
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [canAutoClose])
 
   async function move(from, to, options = {}) {
-    animation.current = animate(from, to, { ...paperSpring, ...options,
+    const current = animate(from, to, { ...paperSpring, ...options,
       ...(reduced ? {type:'tween', duration:0, delay:0} : {}) })
-    await animation.current
+    animation.current = current
+    await current
+    return animation.current === current
   }
   function focus() { stage.current.focus({preventScroll:true}) }
   async function open() {
@@ -189,7 +206,8 @@ export default function AchievementDiary() {
     lock.current = true
     focus()
     setPhase('opening')
-    await move(progress, 1, {stiffness:65, damping:16, delay:.15})
+    const finished = await move(progress, 1, {stiffness:65, damping:16, delay:.15})
+    if (!finished) return
     setPhase('reading')
     lock.current = false
   }
@@ -197,18 +215,23 @@ export default function AchievementDiary() {
     if (lock.current || !reading || index+step < 0 || index+step > last) return
     lock.current = true
     focus()
-    await move(amount, commit ? 1 : 0, {onUpdate:value => setLeaf({step,amount:value})})
+    const finished = await move(amount, commit ? 1 : 0, {onUpdate:value => setLeaf({step,amount:value})})
+    if (!finished) return
     if (commit) setIndex(index+step)
     setLeaf(null)
     lock.current = false
   }
   async function close() {
     if (lock.current || !reading) return
-    if (index) await turn(-1)
+    fold(false)
+  }
+  async function fold(automatic) {
     lock.current = true
-    focus()
+    if (!automatic) focus()
     setPhase('closing')
-    await move(progress, 0, {delay:.32, stiffness:80, damping:18})
+    await move(progress, 0, automatic
+      ? {type:'tween', duration:.56, delay:.08, ease:[.32,0,.22,1]}
+      : {delay:.32, stiffness:80, damping:18})
     setIndex(0)
     setPhase('closed')
     lock.current = false

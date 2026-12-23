@@ -21,13 +21,13 @@ export const socials = [
 ]
 
 export const skills = [
-  ['AI & Machine Learning', ['AI', 'Machine Learning', 'NLP']],
+  ['AI & Machine Learning', ['AI', 'Machine Learning', 'Deep Learning', 'NLP']],
   ['Programming', ['C', 'C++', 'Python', 'Java', 'JavaScript', 'TypeScript']],
   ['Frontend', ['HTML', 'CSS', 'React']],
   ['Backend', ['Node.js', 'Express', 'Spring Boot']],
   ['Databases', ['MongoDB', 'MySQL']],
   ['Frameworks & Libraries', ['Pygame', 'Vite']],
-  ['Developer Tools', ['Git', 'GitHub', 'VS Code', 'Jenkins', 'Postman', 'n8n', 'Figma']],
+  ['Developer Tools', ['Git', 'GitHub', 'VS Code', 'Jenkins', 'Postman', 'Figma']],
 ]
 
 const badge = { photograph: 'harini-badge.png', certificateUrl: null }
